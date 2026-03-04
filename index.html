@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:     #1a1612;
+      --paper:   #f5f0e8;
+      --muted:   #8a8078;
+      --accent:  #c0392b;
+      --light:   #ede8df;
+      --serif:   'Cormorant Garamond', serif;
+      --sans:    'Zen Kaku Gothic New', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: .45;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 4rem;
+      backdrop-filter: blur(12px);
+      background: rgba(245,240,232,.85);
+      border-bottom: 1px solid rgba(26,22,18,.08);
+    }
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1.35rem; font-weight: 400; letter-spacing: .05em;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: .78rem; letter-spacing: .15em; text-transform: uppercase;
+      text-decoration: none; color: var(--muted);
+      transition: color .25s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+      padding: 8rem 4rem 4rem;
+      gap: 4rem;
+    }
+    .hero-left { position: relative; }
+    .hero-eyebrow {
+      font-size: .72rem; letter-spacing: .25em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1.2rem;
+      animation: fadeUp .8s ease both;
+    }
+    .hero-name {
+      font-family: var(--serif);
+      font-size: clamp(3.5rem, 7vw, 6.5rem);
+      font-weight: 300; line-height: 1.05;
+      letter-spacing: -.01em;
+      animation: fadeUp .8s .15s ease both;
+    }
+    .hero-name em { font-style: italic; color: var(--accent); }
+    .hero-tagline {
+      margin-top: 1.8rem;
+      font-size: 1rem; line-height: 1.75; color: var(--muted);
+      max-width: 38ch;
+      animation: fadeUp .8s .3s ease both;
+    }
+    .hero-cta {
+      margin-top: 2.5rem;
+      display: inline-flex; align-items: center; gap: .8rem;
+      font-size: .8rem; letter-spacing: .15em; text-transform: uppercase;
+      text-decoration: none; color: var(--ink);
+      border-bottom: 1px solid var(--ink); padding-bottom: .2rem;
+      transition: gap .3s, color .3s;
+      animation: fadeUp .8s .45s ease both;
+    }
+    .hero-cta:hover { gap: 1.4rem; color: var(--accent); border-color: var(--accent); }
+
+    .hero-right {
+      display: flex; flex-direction: column; gap: 1.5rem;
+      animation: fadeIn 1s .5s ease both;
+    }
+    .stat-card {
+      background: var(--ink); color: var(--paper);
+      padding: 2rem 2.5rem; border-radius: 4px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+    }
+    .stat-number {
+      font-family: var(--serif);
+      font-size: 3.5rem; font-weight: 300; line-height: 1;
+    }
+    .stat-label { font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; color: rgba(245,240,232,.5); }
+    .stat-desc { font-size: .85rem; color: rgba(245,240,232,.6); text-align: right; max-width: 14ch; line-height: 1.5; }
+
+    .accent-card {
+      background: var(--accent); color: var(--paper);
+      padding: 1.5rem 2.5rem; border-radius: 4px;
+    }
+    .accent-card p { font-family: var(--serif); font-size: 1.3rem; font-style: italic; line-height: 1.5; }
+
+    /* ── DIVIDER ── */
+    .section-divider {
+      display: flex; align-items: center; gap: 1.5rem;
+      padding: 0 4rem; margin-bottom: 4rem;
+    }
+    .section-divider::before, .section-divider::after {
+      content: ''; flex: 1; height: 1px; background: rgba(26,22,18,.15);
+    }
+    .section-divider span {
+      font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted);
+    }
+
+    /* ── ABOUT ── */
+    #about {
+      padding: 6rem 4rem;
+      display: grid; grid-template-columns: 1fr 2fr; gap: 6rem; align-items: start;
+    }
+    .section-label {
+      font-size: .7rem; letter-spacing: .25em; text-transform: uppercase;
+      color: var(--accent); writing-mode: vertical-lr; transform: rotate(180deg);
+      height: fit-content; padding-top: .5rem;
+    }
+    .about-content h2 {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 300; line-height: 1.2; margin-bottom: 2rem;
+    }
+    .about-content h2 em { font-style: italic; color: var(--accent); }
+    .about-content p {
+      font-size: .95rem; line-height: 1.9; color: #4a4540;
+      margin-bottom: 1.2rem; max-width: 60ch;
+    }
+    .about-tags { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; }
+    .tag {
+      font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
+      border: 1px solid rgba(26,22,18,.25); color: var(--muted);
+      padding: .4rem 1rem; border-radius: 2px;
+      transition: all .25s;
+    }
+    .tag:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+    /* ── SKILLS ── */
+    #skills { padding: 6rem 4rem; background: var(--ink); color: var(--paper); }
+    #skills .section-divider::before, #skills .section-divider::after {
+      background: rgba(245,240,232,.15);
+    }
+    #skills .section-divider span { color: rgba(245,240,232,.4); }
+
+    .skills-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 4rem; padding: 0;
+    }
+    .skills-header h2 {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3rem); font-weight: 300;
+    }
+    .skills-header h2 em { font-style: italic; color: var(--accent); }
+    .skills-header p { font-size: .85rem; color: rgba(245,240,232,.5); max-width: 30ch; text-align: right; line-height: 1.6; }
+
+    .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(245,240,232,.1); }
+    .skill-item {
+      background: var(--ink); padding: 2.5rem 2rem;
+      transition: background .3s;
+      cursor: default;
+    }
+    .skill-item:hover { background: #2a2420; }
+    .skill-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+    .skill-name {
+      font-family: var(--serif); font-size: 1.2rem; font-weight: 300; margin-bottom: .5rem;
+    }
+    .skill-desc { font-size: .8rem; color: rgba(245,240,232,.45); line-height: 1.6; }
+    .skill-bar { margin-top: 1.2rem; height: 2px; background: rgba(245,240,232,.1); border-radius: 1px; overflow: hidden; }
+    .skill-fill { height: 100%; background: var(--accent); border-radius: 1px; transform-origin: left; animation: barGrow 1s ease both; }
+
+    /* ── CONTACT ── */
+    #contact { padding: 6rem 4rem; }
+    .contact-inner {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: start;
+    }
+    .contact-left h2 {
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 4vw, 3.5rem); font-weight: 300; line-height: 1.1; margin-bottom: 1.5rem;
+    }
+    .contact-left h2 em { font-style: italic; color: var(--accent); }
+    .contact-left p { font-size: .9rem; line-height: 1.8; color: var(--muted); margin-bottom: 2rem; }
+    .contact-link {
+      display: flex; align-items: center; gap: 1rem;
+      text-decoration: none; color: var(--ink);
+      font-size: .85rem; letter-spacing: .05em;
+      padding: 1.2rem 0; border-bottom: 1px solid rgba(26,22,18,.12);
+      transition: gap .3s, color .3s;
+    }
+    .contact-link:first-of-type { border-top: 1px solid rgba(26,22,18,.12); }
+    .contact-link:hover { gap: 1.6rem; color: var(--accent); }
+    .contact-link-icon { font-size: 1.1rem; }
+    .contact-link-label { flex: 1; }
+    .contact-link-arrow { color: var(--muted); font-size: .9rem; }
+
+    .contact-right { padding-top: 1rem; }
+    .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+    .form-group { display: flex; flex-direction: column; gap: .4rem; }
+    .form-label { font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+    .form-input, .form-textarea {
+      background: transparent; border: none; border-bottom: 1px solid rgba(26,22,18,.2);
+      padding: .8rem 0; font-family: var(--sans); font-size: .9rem; color: var(--ink);
+      outline: none; transition: border-color .25s; width: 100%;
+    }
+    .form-input:focus, .form-textarea:focus { border-color: var(--ink); }
+    .form-textarea { resize: none; height: 100px; }
+    .form-btn {
+      margin-top: .8rem; align-self: flex-start;
+      background: var(--ink); color: var(--paper);
+      border: none; padding: 1rem 2.5rem;
+      font-family: var(--sans); font-size: .78rem; letter-spacing: .15em; text-transform: uppercase;
+      cursor: pointer; border-radius: 2px;
+      transition: background .3s, transform .2s;
+    }
+    .form-btn:hover { background: var(--accent); transform: translateY(-1px); }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 2rem 4rem;
+      border-top: 1px solid rgba(26,22,18,.1);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    footer p { font-size: .75rem; color: var(--muted); letter-spacing: .08em; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+    @keyframes barGrow {
+      from { width: 0; } to { width: var(--w); }
+    }
+
+    /* scroll reveal */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 2rem; }
+      .nav-links { gap: 1.5rem; }
+      #hero { grid-template-columns: 1fr; padding: 7rem 2rem 3rem; gap: 3rem; }
+      #about { grid-template-columns: 1fr; padding: 4rem 2rem; gap: 2rem; }
+      .section-label { writing-mode: horizontal-tb; transform: none; }
+      #skills { padding: 4rem 2rem; }
+      .skills-grid { grid-template-columns: 1fr 1fr; }
+      .skills-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .skills-header p { text-align: left; }
+      #contact { padding: 4rem 2rem; }
+      .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .section-divider { padding: 0 2rem; }
+      footer { padding: 1.5rem 2rem; flex-direction: column; gap: .5rem; text-align: center; }
+    }
+    @media (max-width: 500px) {
+      .skills-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Portfolio</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">✦ Available for Work</p>
+    <h1 class="hero-name">
+      山田<br><em>太郎</em>
+    </h1>
+    <p class="hero-tagline">
+      デザインとエンジニアリングの境界で、<br>
+      人々の心に残る体験をつくっています。<br>
+      Tokyo ベース、リモート対応可。
+    </p>
+    <a href="#contact" class="hero-cta">
+      お問い合わせ <span>→</span>
+    </a>
+  </div>
+  <div class="hero-right">
+    <div class="stat-card">
+      <div>
+        <div class="stat-number">5+</div>
+        <div class="stat-label">Years Experience</div>
+      </div>
+      <div class="stat-desc">フロントエンド<br>開発経験</div>
+    </div>
+    <div class="accent-card">
+      <p>"コードは詩である。<br>美しく、機能的に。"</p>
+    </div>
+    <div class="stat-card" style="background:#2a2420;">
+      <div>
+        <div class="stat-number">30+</div>
+        <div class="stat-label">Projects</div>
+      </div>
+      <div class="stat-desc">制作した<br>プロジェクト数</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<div class="section-divider reveal"><span>自己紹介</span></div>
+<section id="about">
+  <div class="section-label">About Me</div>
+  <div class="about-content reveal">
+    <h2>デザインと<br><em>コードの融合</em></h2>
+    <p>
+      はじめまして、山田太郎です。東京を拠点に活動するウェブデベロッパー・UIデザイナーです。
+      2019年よりフリーランスとして活動し、スタートアップから大企業まで幅広いクライアントと
+      プロジェクトに携わってきました。
+    </p>
+    <p>
+      「使いやすさ」と「美しさ」を両立させることが信念です。
+      ユーザーにとって直感的で、ビジネスの目標を達成できるプロダクトを
+      丁寧に設計・開発しています。
+    </p>
+    <p>
+      趣味は写真撮影と茶道。日本の美意識「間（ま）」をデザインに取り入れることを
+      大切にしています。
+    </p>
+    <div class="about-tags">
+      <span class="tag">UI / UX</span>
+      <span class="tag">Frontend Dev</span>
+      <span class="tag">React</span>
+      <span class="tag">Figma</span>
+      <span class="tag">TypeScript</span>
+      <span class="tag">Node.js</span>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-divider reveal"><span>スキル一覧</span></div>
+  <div class="skills-header reveal">
+    <h2>What I<br><em>Bring to the Table</em></h2>
+    <p>各スキルの習熟度と<br>得意領域をご覧ください</p>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-item reveal">
+      <div class="skill-icon">⬡</div>
+      <div class="skill-name">HTML / CSS</div>
+      <div class="skill-desc">セマンティックマークアップ、アニメーション、レスポンシブデザイン</div>
+      <div class="skill-bar"><div class="skill-fill" style="--w:95%"></div></div>
+    </div>
+    <div class="skill-item reveal" style="transition-delay:.1s">
+      <div class="skill-icon">◈</div>
+      <div class="skill-name">JavaScript / TypeScript</div>
+      <div class="skill-desc">モダンJS、非同期処理、型安全な開発</div>
+      <div class="skill-bar"><div class="skill-fill" style="--w:88%"></div></div>
+    </div>
+    <div class="skill-item reveal" style="transition-delay:.2s">
+      <div class="skill-icon">◎</div>
+      <div class="skill-name">React / Next.js</div>
+      <div class="skill-desc">SPA・SSR開発、状態管理、パフォーマンス最適化</div>
+      <div class="skill-bar"><div class="skill-fill" style="--w:85%"></div></div>
+    </div>
+    <div class="skill-item reveal" style="transition-delay:.3s">
+      <div class="skill-icon">✦</div>
+      <div class="skill-name">UI / UX Design</div>
+      <div class="skill-desc">Figmaでのプロトタイプ制作、ユーザーリサーチ</div>
+      <div class="skill-bar"><div class="skill-fill" style="--w:80%"></div></div>
+    </div>
+    <div class="skill-item reveal" style="transition-delay:.4s">
+      <div class="skill-icon">⬡</div>
+      <div class="skill-name">Node.js / API</div>
+      <div class="skill-desc">RESTful API設計、Express、データベース連携</div>
+      <div class="skill-bar"><div class="skill-fill" style="--w:72%"></div></div>
+    </div>
+    <div class="skill-item reveal" style="transition-delay:.5s">
+      <div class="skill-icon">◈</div>
+      <div class="skill-name">Git / GitHub</div>
+      <div class="skill-desc">バージョン管理、チーム開発、CI/CDパイプライン</div>
+      <div class="skill-bar"><div class="skill-fill" style="--w:78%"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-divider reveal"><span>連絡先</span></div>
+  <div class="contact-inner">
+    <div class="contact-left reveal">
+      <h2>一緒に<br><em>何かを作りましょう</em></h2>
+      <p>新しいプロジェクトやコラボレーションのご相談は、いつでもお気軽にどうぞ。2営業日以内にご返信します。</p>
+      <a href="mailto:hello@example.com" class="contact-link">
+        <span class="contact-link-icon">✉</span>
+        <span class="contact-link-label">hello@example.com</span>
+        <span class="contact-link-arrow">↗</span>
+      </a>
+      <a href="https://twitter.com/" target="_blank" class="contact-link">
+        <span class="contact-link-icon">𝕏</span>
+        <span class="contact-link-label">@username</span>
+        <span class="contact-link-arrow">↗</span>
+      </a>
+      <a href="https://github.com/" target="_blank" class="contact-link">
+        <span class="contact-link-icon">⌥</span>
+        <span class="contact-link-label">github.com/username</span>
+        <span class="contact-link-arrow">↗</span>
+      </a>
+      <a href="https://linkedin.com/" target="_blank" class="contact-link">
+        <span class="contact-link-icon">in</span>
+        <span class="contact-link-label">LinkedIn</span>
+        <span class="contact-link-arrow">↗</span>
+      </a>
+    </div>
+    <div class="contact-right reveal" style="transition-delay:.2s">
+      <div class="contact-form">
+        <div class="form-group">
+          <label class="form-label">お名前</label>
+          <input type="text" class="form-input" placeholder="山田 花子"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">メールアドレス</label>
+          <input type="email" class="form-input" placeholder="hanako@example.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">件名</label>
+          <input type="text" class="form-input" placeholder="プロジェクトのご相談"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">メッセージ</label>
+          <textarea class="form-textarea" placeholder="ご用件をお聞かせください…"></textarea>
+        </div>
+        <button class="form-btn">送信する →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 山田太郎 — All rights reserved.</p>
+  <p>Designed & Built with ♥ in Tokyo</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Skill bar animation (trigger when visible)
+  const barObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const fill = e.target.querySelector('.skill-fill');
+        if (fill) { fill.style.width = fill.style.getPropertyValue('--w') || getComputedStyle(fill).getPropertyValue('--w'); }
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.skill-item').forEach(el => barObserver.observe(el));
+</script>
+</body>
+</html>
